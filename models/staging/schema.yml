@@ -1,0 +1,132 @@
+version: 2
+models:
+- name: stg_educacao__aluno
+  description: Cadastro de alunos, com uma linha por aluno.
+  columns:
+  - name: id_aluno
+    description: Identificador sintético do aluno em representação hexadecimal dos bytes originais.
+    data_tests:
+    - not_null
+    - unique
+  - name: id_turma
+    description: Identificador único da turma (Hash com salt aplicado sobre o id_turma original).
+    data_tests:
+    - not_null
+  - name: faixa_etaria
+    description: 'Faixa etária do aluno agrupada para evitar reidentificação (ex: 0-5, 6-10, 11-14, 15-17, 18+).
+      Derivada da coluna idade_atual.'
+  - name: id_bairro
+    description: Hash do bairro de residência do aluno (aplicado sobre o campo bairro original).
+- name: stg_educacao__escola
+  description: Cadastro de escolas, com uma linha por unidade.
+  columns:
+  - name: id_escola
+    description: Identificador único da unidade escolar na base de dados (Hash com salt aplicado sobre o id_escola
+      original).
+    data_tests:
+    - not_null
+    - unique
+  - name: id_bairro
+    description: Hash do bairro onde a unidade escolar está localizada (aplicado sobre o campo bairro original).
+- name: stg_educacao__turma
+  description: Vínculos de alunos com turmas no ano letivo anonimizado.
+  columns:
+  - name: ano_letivo
+    description: Ano letivo da turma, anonimizado de forma determinística para o valor 2000.
+    data_tests:
+    - not_null
+  - name: id_turma
+    description: Identificador único da turma na base de dados (Hash com salt aplicado sobre o id_turma original).
+    data_tests:
+    - not_null
+  - name: id_aluno
+    description: Identificador sintético do aluno em representação hexadecimal dos bytes originais.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_educacao__aluno')
+          field: id_aluno
+- name: stg_educacao__frequencia
+  description: Registros de frequência por aluno, escola, turma, disciplina e intervalo de apuração.
+  columns:
+  - name: id_escola
+    description: Identificador único da unidade escolar (Hash com salt).
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_educacao__escola')
+          field: id_escola
+  - name: id_aluno
+    description: Identificador sintético do aluno em representação hexadecimal dos bytes originais.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_educacao__aluno')
+          field: id_aluno
+  - name: id_turma
+    description: Identificador único da turma (Hash com salt).
+    data_tests:
+    - not_null
+  - name: data_inicio
+    description: Data de início do período de apuração da frequência (Ano anonimizado para 2000).
+    data_tests:
+    - not_null
+  - name: data_fim
+    description: Data de fim do período de apuração da frequência (Ano anonimizado para 2000).
+    data_tests:
+    - not_null
+  - name: disciplina
+    description: 'Nome da disciplina mapeado para identificadores genéricos (disciplina_1: Português, disciplina_2:
+      Ciências, disciplina_3: Inglês, disciplina_4: Matemática).'
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - disciplina_1
+          - disciplina_2
+          - disciplina_3
+          - disciplina_4
+  - name: percentual_frequencia
+    description: Percentual de frequência do aluno na disciplina durante o intervalo de apuração.
+- name: stg_educacao__avaliacao
+  description: Registros bimestrais por aluno e turma, com uma coluna de nota por disciplina. A combinação pode
+    se repetir.
+  columns:
+  - name: id_aluno
+    description: Identificador sintético do aluno em representação hexadecimal dos bytes originais.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_educacao__aluno')
+          field: id_aluno
+  - name: id_turma
+    description: Identificador único da turma (Hash com salt).
+    data_tests:
+    - not_null
+  - name: percentual_frequencia
+    description: Percentual de frequência geral do aluno no bimestre.
+  - name: bimestre
+    description: Identificador do bimestre (id_coc), variando de 1 a 4.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - 1
+          - 2
+          - 3
+          - 4
+          quote: false
+  - name: nota_disciplina_1
+    description: Nota em Língua Portuguesa com aplicação de jitter aleatório.
+  - name: nota_disciplina_2
+    description: Nota em Ciências com aplicação de jitter aleatório.
+  - name: nota_disciplina_3
+    description: Nota em Língua Estrangeira (Inglês) com aplicação de jitter aleatório.
+  - name: nota_disciplina_4
+    description: Nota em Matemática com aplicação de jitter aleatório.

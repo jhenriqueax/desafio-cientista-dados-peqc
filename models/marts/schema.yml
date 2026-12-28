@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: mart_educacao__baixa_frequencia
+    description: Uma linha por bimestre e faixa etária entre os alunos presentes na avaliação.
+    columns:
+      - name: bimestre
+        description: Bimestre da avaliação.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+      - name: faixa_etaria
+        description: Faixa etária do cadastro. Ausências aparecem como Sem informação.
+        data_tests: [not_null]
+      - name: alunos_avaliados
+        description: Alunos distintos com ao menos um registro no bimestre.
+      - name: alunos_abaixo_75
+        description: Alunos cujas frequências informadas ficaram todas abaixo de 75%.
+      - name: alunos_com_75_ou_mais
+        description: Alunos cujas frequências informadas foram todas iguais ou superiores a 75%.
+      - name: alunos_sem_frequencia
+        description: Alunos com frequência nula em todos os registros do bimestre.
+      - name: alunos_com_conflito
+        description: Alunos com valores informados em lados diferentes do corte de 75%.
+      - name: percentual_abaixo_75
+        description: Percentual abaixo de 75 entre os alunos com classificação definida. Nulo quando o denominador é zero.

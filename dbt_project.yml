@@ -1,0 +1,13 @@
+name: rmi
+version: '1.0.0'
+config-version: 2
+profile: rmi
+
+models:
+  rmi:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

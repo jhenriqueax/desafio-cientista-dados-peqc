@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_educacao__frequencia_bimestral_por_aluno
+    description: Uma linha por registro de avaliação, com a frequência geral do bimestre e a faixa etária disponível no cadastro.
+    columns:
+      - name: id_aluno
+        description: Chave do aluno usada para consultar o cadastro.
+      - name: id_turma
+        description: Turma informada na avaliação.
+      - name: bimestre
+        description: Bimestre da avaliação, de 1 a 4.
+      - name: percentual_frequencia
+        description: Percentual geral de frequência informado na avaliação. Pode ser nulo.
+      - name: faixa_etaria
+        description: Faixa etária do cadastro disponível. Fica nula quando falta o vínculo ou o valor cadastral.
