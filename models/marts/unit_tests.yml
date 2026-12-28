@@ -1,0 +1,44 @@
+version: 2
+
+unit_tests:
+  - name: classifica_quatro_alunos_no_bimestre
+    model: mart_educacao__baixa_frequencia
+    given:
+      - input: ref('int_educacao__frequencia_bimestral_por_aluno')
+        rows:
+          - {bimestre: 1, faixa_etaria: '6-10', id_aluno: A, percentual_frequencia: 60}
+          - {bimestre: 1, faixa_etaria: '6-10', id_aluno: A, percentual_frequencia: 70}
+          - {bimestre: 1, faixa_etaria: '6-10', id_aluno: B, percentual_frequencia: 75}
+          - {bimestre: 1, faixa_etaria: '6-10', id_aluno: C, percentual_frequencia: 60}
+          - {bimestre: 1, faixa_etaria: '6-10', id_aluno: C, percentual_frequencia: 90}
+          - {bimestre: 1, faixa_etaria: '6-10', id_aluno: D, percentual_frequencia: null}
+          - {bimestre: 1, faixa_etaria: '6-10', id_aluno: D, percentual_frequencia: null}
+    expect:
+      rows:
+        - bimestre: 1
+          faixa_etaria: '6-10'
+          alunos_avaliados: 4
+          alunos_abaixo_75: 1
+          alunos_com_75_ou_mais: 1
+          alunos_sem_frequencia: 1
+          alunos_com_conflito: 1
+          percentual_abaixo_75: 50.0
+
+  - name: percentual_nulo_quando_ninguem_tem_classificacao
+    model: mart_educacao__baixa_frequencia
+    given:
+      - input: ref('int_educacao__frequencia_bimestral_por_aluno')
+        rows:
+          - {bimestre: 2, faixa_etaria: '18+', id_aluno: A, percentual_frequencia: null}
+          - {bimestre: 2, faixa_etaria: '18+', id_aluno: B, percentual_frequencia: 74}
+          - {bimestre: 2, faixa_etaria: '18+', id_aluno: B, percentual_frequencia: 75}
+    expect:
+      rows:
+        - bimestre: 2
+          faixa_etaria: '18+'
+          alunos_avaliados: 2
+          alunos_abaixo_75: 0
+          alunos_com_75_ou_mais: 0
+          alunos_sem_frequencia: 1
+          alunos_com_conflito: 1
+          percentual_abaixo_75: null
